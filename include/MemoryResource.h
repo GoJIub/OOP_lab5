@@ -5,20 +5,10 @@
 #include <map>
 #include <vector>
 #include <cstddef>
-#include <iostream>
 #include <utility>
 
 extern bool MR_LOG_ENABLED;
 
-/**
- * Пользовательский memory_resource.
- * Реализует стратегию:
- *   - для каждого allocate() выделять новый блок через operator new
- *   - все выделенные блоки записываются в allocated_blocks
- *   - освобожденные блоки сохраняются в free_blocks (по размеру)
- *   - при запросе памяти пытается найти свободный блок подходящего размера
- *   - при уничтожении memory_resource освобождает ВСЮ выделенную память
- */
 class CustomMemoryResource : public std::pmr::memory_resource {
 public:
     CustomMemoryResource() = default;

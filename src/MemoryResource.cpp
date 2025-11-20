@@ -1,11 +1,9 @@
-#include "MemoryResource.h"
+#include "../include/MemoryResource.h"
 #include <new>
-#include <algorithm>
+#include <iostream>
 
 bool MR_LOG_ENABLED = true;
 
-// Выделение памяти: попытаться переиспользовать точный (size, alignment),
-// иначе вызвать operator new с выравниванием
 void* CustomMemoryResource::do_allocate(size_t bytes, size_t alignment)
 {
     auto key = std::make_pair(bytes, alignment);
@@ -22,7 +20,6 @@ void* CustomMemoryResource::do_allocate(size_t bytes, size_t alignment)
         return ptr;
     }
 
-    // нет свободного блока: выделяем новый (с выравниванием)
     void* ptr = ::operator new(bytes, std::align_val_t(alignment));
     allocated_blocks[ptr] = BlockInfo{bytes, alignment};
 
@@ -32,13 +29,11 @@ void* CustomMemoryResource::do_allocate(size_t bytes, size_t alignment)
     return ptr;
 }
 
-// Освобождение памяти: переместить блок из allocated_blocks -> free_blocks
 void CustomMemoryResource::do_deallocate(void* ptr, size_t bytes, size_t alignment)
 {
     auto it = allocated_blocks.find(ptr);
-    if (it == allocated_blocks.end()) {
+    if (it == allocated_blocks.end())
         throw std::logic_error("Attempt to deallocate a non-allocated block");
-    }
 
     BlockInfo info = it->second;
     if (info.size != bytes || info.alignment != alignment) {

@@ -2,11 +2,9 @@
 #define STACK_H
 
 #include <memory_resource>
-#include <iterator>
 #include <cstddef>
 #include <utility>
-
-#include <stdio.h>
+// #include <iterator>
 
 template <typename T>
 class Stack {
@@ -17,27 +15,33 @@ private:
     };
 
     std::pmr::polymorphic_allocator<Node> allocator;
-    Node* head = nullptr;
-    size_t size = 0;
+    Node* head{nullptr};
+    size_t size{0};
 
 public:
     class Iterator {
     public:
-        using iterator_category = std::forward_iterator_tag;
-        using value_type = T;
         using reference = T&;
         using pointer = T*;
-        using difference_type = std::ptrdiff_t;
+        // using iterator_category = std::forward_iterator_tag;
+        // using value_type = T;
+        // using difference_type = std::ptrdiff_t;
 
         Iterator(Node* ptr) : current(ptr) {}
 
-        reference operator*() const { return current->value; }
-        pointer operator->() const { return &(current->value); }
+        reference operator*() const {
+            return current->value;
+        }
+
+        pointer operator->() const {
+            return &(current->value);
+        }
 
         Iterator& operator++() {
             if (current) current = current->next;
             return *this;
         }
+
         Iterator operator++(int) {
             Iterator tmp = *this;
             ++(*this);
@@ -47,6 +51,7 @@ public:
         bool operator==(const Iterator& other) const {
             return current == other.current;
         }
+        
         bool operator!=(const Iterator& other) const {
             return !(*this == other);
         }

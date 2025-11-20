@@ -1,9 +1,9 @@
 #include <iostream>
 #include <memory_resource>
 
-#include "MemoryResource.h"
-#include "Stack.h"
-#include "Square.h"
+#include "include/MemoryResource.h"
+#include "include/Stack.h"
+#include "include/Square.h"
 
 template <typename T>
 inline void printContainer(const T& s) {
