@@ -84,6 +84,14 @@ public:
         ++size;
     }
 
+    template <typename... Args>
+    void emplace(Args&&... args) {
+        Node* newNode = allocator.allocate(1);
+        allocator.construct(newNode, Node{T(std::forward<Args>(args)...), head});
+        head = newNode;
+        ++size;
+    }
+
     void pop() {
         if (!head) return;
 

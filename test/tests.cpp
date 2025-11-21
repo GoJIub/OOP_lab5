@@ -209,6 +209,59 @@ TEST(StackIntTest, MixedOperationsSize) {
     EXPECT_EQ(s.getSize(), 0u);
 }
 
+TEST(StackEmplaceTest, EmplaceInt) {
+    CountingCustomMemoryResource mem;
+    Stack<int> s(&mem);
+
+    s.emplace(10);
+    s.emplace(20);
+    s.emplace(30);
+
+    EXPECT_EQ(s.getSize(), 3u);
+    EXPECT_EQ(s.top(), 30);
+
+    s.pop();
+    EXPECT_EQ(s.top(), 20);
+}
+
+TEST(StackEmplaceTest, EmplaceSquare) {
+    CountingCustomMemoryResource mem;
+    Stack<Square<int>> s(&mem);
+
+    s.emplace(
+        std::make_pair(0, 0),
+        std::make_pair(1, 0),
+        std::make_pair(1, 1),
+        std::make_pair(0, 1)
+    );
+
+    s.emplace(
+        std::make_pair(10, 10),
+        std::make_pair(11, 10),
+        std::make_pair(11, 11),
+        std::make_pair(10, 11)
+    );
+
+    EXPECT_EQ(s.getSize(), 2u);
+
+    auto& sq = s.top();
+    EXPECT_EQ(sq.a.first, 10);
+    EXPECT_EQ(sq.b.second, 10);
+}
+
+TEST(StackEmplaceTest, AllocationCount) {
+    CountingCustomMemoryResource mem;
+
+    {
+        Stack<int> s(&mem);
+        s.emplace(123);
+        EXPECT_EQ(mem.allocCount, 1u);
+        EXPECT_EQ(mem.deallocCount, 0u);
+    }
+
+    EXPECT_EQ(mem.deallocCount, 1u);
+}
+
 // ---------- MAIN ----------
 int main(int argc, char **argv) {
     MR_LOG_ENABLED = false;
